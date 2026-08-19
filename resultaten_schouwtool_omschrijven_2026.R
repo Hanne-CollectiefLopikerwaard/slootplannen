@@ -1,5 +1,5 @@
 #inladen export resultaten schouwtool & omschrijven naar een tabel die je in je slootplannen-document kunt plakken
-#doel 2: monitoringsformulier maken voor input slootmodel 
+#doel 2: monitoringsformulier maken voor input slootmodel - dit nog aanpassen zodat er mee info instaat
 
 #clean workspace
 rm(list = ls())
@@ -42,7 +42,7 @@ data_baggeren_selectie = data[baggeren,]
 #data_baggeren_selectie$'BEnummer' = as.numeric(data_sloten_selectie$`BE nummer`)
 
 #bijlage 1: inventarisatie baggeren
-kolomnamen_baggeren <- c('BE nummer','breedte [cm]','hoogte [cm]','doorzicht [cm]','diepte [cm]','bagger [cm]','verweekte bodem [cm]')
+kolomnamen_baggeren <- c('ID','breedte [cm]','hoogte [cm]','doorzicht [cm]','diepte [cm]','bagger [cm]','verweekte bodem [cm]','startjaar','frequentie','opmerkingen')
 
 data_baggeren = data.frame(
   data_baggeren_selectie[colnames(data_baggeren_selectie) == 'BE nummer'], #BE nummer
@@ -51,38 +51,47 @@ data_baggeren = data.frame(
   data_baggeren_selectie[colnames(data_baggeren_selectie) == '4. Antwoord'], #doorzicht
   data_baggeren_selectie[colnames(data_baggeren_selectie) == '5. Antwoord'], #diepte waterkolom
   data_baggeren_selectie[colnames(data_baggeren_selectie) == '6. Antwoord'], #dikte baggerlaag
-  data_baggeren_selectie[colnames(data_baggeren_selectie) == '7. Antwoord'] #dikte verweekte bodem
-  
+  data_baggeren_selectie[colnames(data_baggeren_selectie) == '7. Antwoord'], #dikte verweekte bodem
+  data_baggeren_selectie[colnames(data_baggeren_selectie) == '8. Antwoord'], #startjaar
+  data_baggeren_selectie[colnames(data_baggeren_selectie) == '9. Antwoord'], #frequentie
+  data_baggeren_selectie[colnames(data_baggeren_selectie) == '10. Antwoord'] #opmerkingen
 )
 
 colnames(data_baggeren) = kolomnamen_baggeren
 
 #bijlage 2: inventarisatie slootschonen -- check in schouwformulier welke vragen het zijn geworden
-kolomnamen_slootschonen <- c('BE nummer','grondsoort','moerasplanten [%]','drijvende planten [%]','onderwaterplanten [%]','FLAB/kroos [%]','talud','vertrapping','sloottype','kwaliteit oever')
+kolomnamen_slootschonen <- c('ID','grondsoort','moerasplanten [%]','drijvende planten [%]','onderwaterplanten [%]','FLAB/kroos [%]','talud','vertrapping','sloottype','kwaliteit oever','startjaar','frequentie','opmerkingen')
 
 data_slootschonen = data.frame(
   data_sloten_selectie[colnames(data_sloten_selectie) == 'BE nummer'], #BE nummer
   data_sloten_selectie[colnames(data_sloten_selectie) == '1. Antwoord'], #grondsoort
   data_sloten_selectie[colnames(data_sloten_selectie) == '2. Antwoord'], #moerasplanten [%]
   data_sloten_selectie[colnames(data_sloten_selectie) == '3. Antwoord'], #drijvende planten [%]
-  
   data_sloten_selectie[colnames(data_sloten_selectie) == '4. Antwoord'], #onderwaterplanten [%]
   data_sloten_selectie[colnames(data_sloten_selectie) == '5. Antwoord'], #FLAB/kroos [%]
   data_sloten_selectie[colnames(data_sloten_selectie) == '6. Antwoord'], #talud
   data_sloten_selectie[colnames(data_sloten_selectie) == '7. Antwoord'], #vertrapt
   data_sloten_selectie[colnames(data_sloten_selectie) == '8. Antwoord'], #sloottype
-  data_sloten_selectie[colnames(data_sloten_selectie) == '9. Antwoord'] #kwaliteit oever
+  data_sloten_selectie[colnames(data_sloten_selectie) == '9. Antwoord'], #kwaliteit oever
+  data_sloten_selectie[colnames(data_sloten_selectie) == '10. Antwoord'], #startjaar
+  data_sloten_selectie[colnames(data_sloten_selectie) == '11. Antwoord'], #frequentie
+  data_sloten_selectie[colnames(data_sloten_selectie) == '12. Antwoord']  #opmerkingen
+  
   
 )
 
 colnames(data_slootschonen) = kolomnamen_slootschonen
 
 #schrijf tabel naar excel
-write.xlsx(data_slootschonen, paste(resultaten_folder,'baggeren.xlsx',sep=''),  
-           col.names = TRUE, row.names = FALSE, append = FALSE)
+write.csv(data_slootschonen, paste(resultaten_folder,'baggeren.xlsx',sep=''),  
+           row.names = FALSE)
 
-write.xlsx(data_baggeren, paste(resultaten_folder,'slootschonen.xlsx',sep=''),  
-           col.names = TRUE, row.names = FALSE, append = FALSE)
+write.csv(data_baggeren, paste(resultaten_folder,'slootschonen.xlsx',sep=''),  
+           row.names = FALSE)
+
+#dataframe opschonen voor slotenplan
+data_slootschonen = subset(data_slootschonen, select = -c(startjaar,frequentie,opmerkingen) )
+data_baggeren = subset(data_baggeren, select = -c(startjaar,frequentie,opmerkingen) )
 
 #select data van deelnemer
 deelnemers = unique(data_sloten_selectie$Deelnemer)
